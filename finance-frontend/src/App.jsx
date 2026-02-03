@@ -3,6 +3,8 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import { isAuthenticated } from "./utils/auth";
+import Transactions from "./pages/Transactions";
+
 
 function App() {
   return (
@@ -16,6 +18,11 @@ function App() {
     path="/dashboard"
     element={isAuthenticated() ? <Dashboard /> : <Login />}
   />
+  <Route
+  path="/transactions"
+  element={isAuthenticated() ? <Transactions /> : <Login />}
+/>
+
 </Routes>
 
     </BrowserRouter>
