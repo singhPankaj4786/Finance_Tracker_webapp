@@ -126,3 +126,41 @@ def delete_transaction(
     db.delete(tx)
     db.commit()
     return {"message": "Transaction deleted"}
+
+from fastapi import Query
+from datetime import date, datetime, timedelta
+import calendar
+
+@router.get("", response_model=list[TransactionResponse])
+def list_transactions(
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user),
+    month: int | None = Query(None, ge=1, le=12),
+    year: int | None = Query(None, ge=2000),
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    query = db.query(Transaction).filter(Transaction.user_id == current_user.id)
+
+    # CASE 1 & 2: Month/Year Selection
+    if month:
+        filter_year = year if year else datetime.now().year
+        # Start of month
+        range_start = datetime(filter_year, month, 1)
+        # End of month (last day)
+        last_day = calendar.monthrange(filter_year, month)[1]
+        range_end = datetime(filter_year, month, last_day, 23, 59, 59)
+        
+        query = query.filter(Transaction.occurred_at >= range_start, 
+                             Transaction.occurred_at <= range_end)
+
+    # CASE 3: Specific Date Range (takes priority if month isn't set)
+    elif start_date and end_date:
+        # Convert date to datetime to cover the full end day
+        range_start = datetime.combine(start_date, datetime.min.time())
+        range_end = datetime.combine(end_date, datetime.max.time())
+        
+        query = query.filter(Transaction.occurred_at >= range_start, 
+                             Transaction.occurred_at <= range_end)
+
+    return query.order_by(Transaction.occurred_at.desc()).all()
