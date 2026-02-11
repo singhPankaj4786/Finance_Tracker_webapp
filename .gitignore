@@ -25,3 +25,18 @@ backend/finance/
 
 # Ignore the frontend dependencies
 node_modules/
+
+# Backend
+backend/.env
+backend/__pycache__/
+backend/*.pyc
+backend/finance.db
+
+# Frontend
+finance-frontend/node_modules/
+finance-frontend/dist/
+finance-frontend/.env
+finance-frontend/node_modules/
+finance-frontend/dist/
+# Optional: Only ignore this if it contains sensitive keys
+# finance-frontend/.env.productioncls
