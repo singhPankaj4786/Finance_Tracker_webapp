@@ -7,6 +7,8 @@ function Login() {
     email: "",
     password: "",
   });
+  // Added loading state
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -24,23 +26,22 @@ function Login() {
       return;
     }
 
+    setIsLoading(true); // Start loading
     try {
       const res = await api.post("/login", form);
       localStorage.setItem("token", res.data.access_token);
       window.location.href = "/dashboard";
     } catch (err) {
       alert(err.response?.data?.detail || "Login failed");
+    } finally {
+      setIsLoading(false); // Stop loading
     }
   };
 
   return (
     <AuthCard title="Login">
       <form onSubmit={handleSubmit}>
-        <input
-          name="email"
-          placeholder="Email"
-          onChange={handleChange}
-        />
+        <input name="email" placeholder="Email" onChange={handleChange} />
         <input
           name="password"
           type="password"
@@ -48,11 +49,28 @@ function Login() {
           onChange={handleChange}
         />
 
-        <button type="submit">Login</button>
+        {/* Button updates text and disables during loading */}
+        <button type="submit" disabled={isLoading}>
+          {isLoading ? "Processing..." : "Login"}
+        </button>
 
-        <p>
-          New here? <a href="/register">Create an account</a>
-        </p>
+        <div style={{ marginTop: "15px", textAlign: "center" }}>
+          {isLoading ? (
+            <p
+              // style={{
+              //   color: "#007bff",
+              //   fontWeight: "bold",
+              //   fontSize: "0.9rem",
+              // }}
+            >
+              Please wait, user is trying to login ...
+            </p>
+          ) : (
+            <p>
+              New here? <a href="/register">Create an account</a>
+            </p>
+          )}
+        </div>
       </form>
     </AuthCard>
   );

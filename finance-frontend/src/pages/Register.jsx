@@ -8,6 +8,8 @@ function Register() {
     email: "",
     password: "",
   });
+  // Added loading state
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -29,6 +31,7 @@ function Register() {
       return;
     }
 
+    setIsLoading(true); // Start loading
     try {
       await api.post("/register", form);
 
@@ -41,22 +44,16 @@ function Register() {
       window.location.href = "/dashboard";
     } catch (err) {
       alert(err.response?.data?.detail || "Registration failed");
+    } finally {
+      setIsLoading(false); // Stop loading regardless of success/fail
     }
   };
 
   return (
     <AuthCard title="Create Account">
       <form onSubmit={handleSubmit}>
-        <input
-          name="username"
-          placeholder="Username"
-          onChange={handleChange}
-        />
-        <input
-          name="email"
-          placeholder="Email"
-          onChange={handleChange}
-        />
+        <input name="username" placeholder="Username" onChange={handleChange} />
+        <input name="email" placeholder="Email" onChange={handleChange} />
         <input
           name="password"
           type="password"
@@ -64,11 +61,29 @@ function Register() {
           onChange={handleChange}
         />
 
-        <button type="submit">Register</button>
+        {/* Button updates text and disables during loading */}
+        <button type="submit" disabled={isLoading}>
+          {isLoading ? "Processing..." : "Register"}
+        </button>
 
-        <p>
-          Already have an account? <a href="/login">Login</a>
-        </p>
+        {/* Conditional rendering for the footer area */}
+        <div style={{ marginTop: "15px", textAlign: "center" }}>
+          {isLoading ? (
+            <p
+              // style={{
+              //   color: "#007bff",
+              //   fontWeight: "bold",
+              //   fontSize: "0.9rem",
+              // }}
+            >
+              Please wait, user is getting register ...
+            </p>
+          ) : (
+            <p>
+              Already have an account? <a href="/login">Login</a>
+            </p>
+          )}
+        </div>
       </form>
     </AuthCard>
   );
